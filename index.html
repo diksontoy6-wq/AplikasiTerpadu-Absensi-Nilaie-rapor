@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Terpadu Absensi & Nilai E-Rapor - SD NEGERI OEKIU</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093357;
+      --primary-light: #e0f2fe;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --hadir: #dcfce7;
+      --hadir-text: #166534;
+      --sakit: #fef9c3;
+      --sakit-text: #854d0e;
+      --izin: #e0f2fe;
+      --izin-text: #075985;
+      --alpha: #fee2e2;
+      --alpha-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Creator Attribution Banner */
+    .top-creator-bar {
+      background-color: var(--primary-dark);
+      color: #ffffff;
+      text-align: center;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), #1d6fa5);
+      color: #ffffff;
+      padding: 20px 24px;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.15);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .school-info h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .school-info p {
+      font-size: 0.88rem;
+      opacity: 0.92;
+    }
+
+    .meta-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .meta-field {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.78rem;
+    }
+
+    .meta-field label {
+      margin-bottom: 3px;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .meta-field input,
+    .meta-field select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .summary-card .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .summary-card .value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .summary-card .sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-toolbar h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    /* Add Student Form */
+    .add-student-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .add-student-box input,
+    .add-student-box select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    th.num,
+    td.num {
+      text-align: center;
+    }
+
+    select.status-select {
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .status-H {
+      background: var(--hadir);
+      color: var(--hadir-text);
+    }
+
+    .status-S {
+      background: var(--sakit);
+      color: var(--sakit-text);
+    }
+
+    .status-I {
+      background: var(--izin);
+      color: var(--izin-text);
+    }
+
+    .status-A {
+      background: var(--alpha);
+      color: var(--alpha-text);
+    }
+
+    input.grade-input {
+      width: 68px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    input.grade-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .badge-predikat {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .status-toast {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--accent-hover);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .app-footer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    @media print {
+      .tabs,
+      .btn-group,
+      .add-student-box,
+      .meta-controls,
+      .status-toast {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .panel {
+        display: block !important;
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Bagian Atas: Identitas Pembuat Aplikasi Web -->
+  <header class="top-creator-bar">
+    Pembuat aplikasi webnya DIKSON TOY,A.Ma.Pd
+  </header>
+
+  <section class="app-header">
+    <div class="header-inner">
+      <div class="school-info">
+        <h1>APLIKASI TERPADU ABSENSI &amp; NILAI E-RAPOR</h1>
+        <p>SD NEGERI OEKIU — Oekiu, Kecamatan Amanuban Selatan, Kabupaten Timor Tengah Selatan</p>
+      </div>
+
+      <div class="meta-controls">
+        <div class="meta-field">
+          <label for="kelasSelect">Rombongan Belajar</label>
+          <select id="kelasSelect">
+            <option value="Kelas 6" selected>Kelas 6 (12 Siswa)</option>
+            <option value="Kelas 5">Kelas 5</option>
+            <option value="Kelas 4">Kelas 4</option>
+            <option value="Kelas 3">Kelas 3</option>
+            <option value="Kelas 2">Kelas 2</option>
+            <option value="Kelas 1">Kelas 1</option>
+          </select>
+        </div>
+
+        <div class="meta-field">
+          <label for="semesterSelect">Semester</label>
+          <select id="semesterSelect">
+            <option value="Ganjil 2026/2027" selected>Ganjil 2026/2027</option>
+            <option value="Genap 2026/2027">Genap 2026/2027</option>
+          </select>
+        </div>
+
+        <div class="meta-field">
+          <label for="tanggalAbsen">Tanggal Absensi</label>
+          <input type="date" id="tanggalAbsen" value="2026-12-18" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Ringkasan Statistik -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="label">Jumlah Siswa</div>
+        <div class="value" id="statJumlahSiswa">12</div>
+        <div class="sub" id="statKomposisi">6 Laki-laki • 6 Perempuan</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Kehadiran Hari Ini</div>
+        <div class="value" id="statHadir">12 / 12</div>
+        <div class="sub" id="statRincianAbsen">S: 0 • I: 0 • A: 0</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Rata-Rata Nilai Kelas</div>
+        <div class="value" id="statRataKelas">0.0</div>
+        <div class="sub">Akumulasi seluruh mata pelajaran</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Tuntas KKM (≥ 75)</div>
+        <div class="value" id="statTuntas">0 / 12</div>
+        <div class="sub">Berdasarkan nilai akhir rata-rata</div>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="absensi">1. Absensi Harian</button>
+      <button type="button" class="tab-btn" data-tab="nilai">2. Input Nilai E-Rapor</button>
+      <button type="button" class="tab-btn" data-tab="rekap">3. Rekap &amp; Cetak E-Rapor</button>
+    </div>
+
+    <!-- Form Tambah Siswa -->
+    <div class="add-student-box">
+      <input type="text" id="newStudentName" placeholder="Nama lengkap siswa baru..." style="flex: 2; min-width: 180px;" />
+      <select id="newStudentGender">
+        <option value="L">Laki-laki (L)</option>
+        <option value="P">Perempuan (P)</option>
+      </select>
+      <button type="button" id="addStudentBtn" class="btn btn-accent">+ Tambah Siswa</button>
+    </div>
+
+    <!-- Tab 1: Absensi -->
+    <section id="panel-absensi" class="panel active">
+      <div class="panel-toolbar">
+        <h2>Daftar Absensi Harian Siswa</h2>
+        <div class="btn-group">
+          <button type="button" id="setAllHadirBtn" class="btn btn-outline">Semua Hadir (H)</button>
+          <button type="button" id="saveDataBtn1" class="btn btn-primary">Simpan Data</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">No</th>
+              <th>Nama Siswa</th>
+              <th class="num">L/P</th>
+              <th class="num">Status Hari Ini</th>
+              <th class="num">Hadir</th>
+              <th class="num">Sakit</th>
+              <th class="num">Izin</th>
+              <th class="num">Alpha</th>
+            </tr>
+          </thead>
+          <tbody id="absensiBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 2: Nilai E-Rapor -->
+    <section id="panel-nilai" class="panel">
+      <div class="panel-toolbar">
+        <h2>Input Nilai Mata Pelajaran (Skala 0–100)</h2>
+        <div class="btn-group">
+          <button type="button" id="saveDataBtn2" class="btn btn-primary">Simpan Nilai</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">No</th>
+              <th>Nama Siswa</th>
+              <th class="num">B. Indonesia</th>
+              <th class="num">Matematika</th>
+              <th class="num">IPAS</th>
+              <th class="num">Pancasila</th>
+              <th class="num">Rata-Rata</th>
+              <th class="num">Predikat</th>
+            </tr>
+          </thead>
+          <tbody id="nilaiBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 3: Rekap E-Rapor -->
+    <section id="panel-rekap" class="panel">
+      <div class="panel-toolbar">
+        <h2>Rekapitulasi Kehadiran &amp; Nilai E-Rapor</h2>
+        <div class="btn-group">
+          <button type="button" id="exportCsvBtn" class="btn btn-accent">Unduh CSV</button>
+          <button type="button" id="printBtn" class="btn btn-outline">Cetak / PDF</button>
+          <button type="button" id="resetDefaultBtn" class="btn btn-outline">Reset Data Awal</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">No</th>
+              <th>Nama Siswa</th>
+              <th class="num">L/P</th>
+              <th class="num">Kehadiran (S/I/A)</th>
+              <th class="num">Rata-Rata Nilai</th>
+              <th class="num">Predikat</th>
+              <th class="num">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="rekapBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="statusToast" class="status-toast"></div>
+  </main>
+
+  <footer class="app-footer">
+    SD NEGERI OEKIU • Oekiu, Kecamatan Amanuban Selatan, Kabupaten Timor Tengah Selatan • Pembuat aplikasi webnya DIKSON TOY,A.Ma.Pd
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'erapor_absensi_sd_oekiu_v1';
+
+    const defaultStudents = [
+      { id: 1, name: 'Siswa 01', gender: 'L', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 80, mtk: 78, ipas: 82, pkn: 85 } },
+      { id: 2, name: 'Siswa 02', gender: 'P', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 84, mtk: 82, ipas: 80, pkn: 86 } },
+      { id: 3, name: 'Siswa 03', gender: 'L', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 76, mtk: 75, ipas: 78, pkn: 80 } },
+      { id: 4, name: 'Siswa 04', gender: 'P', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 88, mtk: 85, ipas: 86, pkn: 90 } },
+      { id: 5, name: 'Siswa 05', gender: 'L', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 79, mtk: 77, ipas: 81, pkn: 82 } },
+      { id: 6, name: 'Siswa 06', gender: 'P', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 83, mtk: 80, ipas: 84, pkn: 85 } },
+      { id: 7, name: 'Siswa 07', gender: 'L', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 75, mtk: 76, ipas: 77, pkn: 79 } },
+      { id: 8, name: 'Siswa 08', gender: 'P', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 86, mtk: 84, ipas: 85, pkn: 88 } },
+      { id: 9, name: 'Siswa 09', gender: 'L', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 78, mtk: 75, ipas: 79, pkn: 81 } },
+      { id: 10, name: 'Siswa 10', gender: 'P', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 85, mtk: 83, ipas: 82, pkn: 87 } },
+      { id: 11, name: 'Siswa 11', gender: 'L', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 81, mtk: 79, ipas: 80, pkn: 84 } },
+      { id: 12, name: 'Siswa 12', gender: 'P', status: 'H', hadir: 1, sakit: 0, izin: 0, alpha: 0, grades: { bin: 87, mtk: 86, ipas: 88, pkn: 89 } }
+    ];
+
+    let students = loadStudents();
+
+    function loadStudents() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('Gagal memuat penyimpanan lokal:', e);
+      }
+      return JSON.parse(JSON.stringify(defaultStudents));
+    }
+
+    function saveStudents(message = 'Data tersimpan di peramban.') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+      } catch (e) {
+        console.warn('Gagal menyimpan ke localStorage:', e);
+      }
+      showToast(message);
+      updateSummary();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('statusToast');
+      toast.textContent = msg;
+      setTimeout(() => {
+        if (toast.textContent === msg) toast.textContent = '';
+      }, 3000);
+    }
+
+    function calcAverage(grades) {
+      const vals = [
+        Number(grades.bin) || 0,
+        Number(grades.mtk) || 0,
+        Number(grades.ipas) || 0,
+        Number(grades.pkn) || 0
+      ];
+      return vals.reduce((a, b) => a + b, 0) / vals.length;
+    }
+
+    function getPredikat(avg) {
+      if (avg >= 90) return 'A (Sangat Baik)';
+      if (avg >= 80) return 'B (Baik)';
+      if (avg >= 75) return 'C (Cukup)';
+      return 'D (Perlu Bimbingan)';
+    }
+
+    function applyStatusCountDelta(student, prevStatus, nextStatus) {
+      if (prevStatus === 'H') student.hadir = Math.max(0, student.hadir - 1);
+      if (prevStatus === 'S') student.sakit = Math.max(0, student.sakit - 1);
+      if (prevStatus === 'I') student.izin = Math.max(0, student.izin - 1);
+      if (prevStatus === 'A') student.alpha = Math.max(0, student.alpha - 1);
+
+      if (nextStatus === 'H') student.hadir += 1;
+      if (nextStatus === 'S') student.sakit += 1;
+      if (nextStatus === 'I') student.izin += 1;
+      if (nextStatus === 'A') student.alpha += 1;
+
+      student.status = nextStatus;
+    }
+
+    function renderAll() {
+      renderAbsensi();
+      renderNilai();
+      renderRekap();
+      updateSummary();
+    }
+
+    function renderAbsensi() {
+      const tbody = document.getElementById('absensiBody');
+      tbody.innerHTML = '';
+
+      students.forEach((s, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="num">${idx + 1}</td>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td class="num">${s.gender}</td>
+          <td class="num">
+            <select class="status-select status-${s.status}" data-id="${s.id}">
+              <option value="H" ${s.status === 'H' ? 'selected' : ''}>Hadir (H)</option>
+              <option value="S" ${s.status === 'S' ? 'selected' : ''}>Sakit (S)</option>
+              <option value="I" ${s.status === 'I' ? 'selected' : ''}>Izin (I)</option>
+              <option value="A" ${s.status === 'A' ? 'selected' : ''}>Alpha (A)</option>
+            </select>
+          </td>
+          <td class="num">${s.hadir}</td>
+          <td class="num">${s.sakit}</td>
+          <td class="num">${s.izin}</td>
+          <td class="num">${s.alpha}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.status-select').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const id = Number(e.target.dataset.id);
+          const student = students.find((item) => item.id === id);
+          if (!student) return;
+          const nextStatus = e.target.value;
+          applyStatusCountDelta(student, student.status, nextStatus);
+          saveStudents(`Status absensi ${student.name} diperbarui.`);
+          renderAbsensi();
+          renderRekap();
+        });
+      });
+    }
+
+    function renderNilai() {
+      const tbody = document.getElementById('nilaiBody');
+      tbody.innerHTML = '';
+
+      students.forEach((s, idx) => {
+        const avg = calcAverage(s.grades);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="num">${idx + 1}</td>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td class="num"><input type="number" min="0" max="100" class="grade-input" data-id="${s.id}" data-subj="bin" value="${s.grades.bin}" /></td>
+          <td class="num"><input type="number" min="0" max="100" class="grade-input" data-id="${s.id}" data-subj="mtk" value="${s.grades.mtk}" /></td>
+          <td class="num"><input type="number" min="0" max="100" class="grade-input" data-id="${s.id}" data-subj="ipas" value="${s.grades.ipas}" /></td>
+          <td class="num"><input type="number" min="0" max="100" class="grade-input" data-id="${s.id}" data-subj="pkn" value="${s.grades.pkn}" /></td>
+          <td class="num"><strong id="avg-${s.id}">${avg.toFixed(1)}</strong></td>
+          <td class="num"><span class="badge-predikat" id="pred-${s.id}">${getPredikat(avg)}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.grade-input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const id = Number(e.target.dataset.id);
+          const subj = e.target.dataset.subj;
+          let val = Number(e.target.value);
+          if (Number.isNaN(val)) val = 0;
+          if (val < 0) val = 0;
+          if (val > 100) val = 100;
+
+          const student = students.find((item) => item.id === id);
+          if (!student) return;
+          student.grades[subj] = val;
+
+          const newAvg = calcAverage(student.grades);
+          document.getElementById(`avg-${id}`).textContent = newAvg.toFixed(1);
+          document.getElementById(`pred-${id}`).textContent = getPredikat(newAvg);
+          saveStudents();
+          renderRekap();
+        });
+      });
+    }
+
+    function renderRekap() {
+      const tbody = document.getElementById('rekapBody');
+      tbody.innerHTML = '';
+
+      students.forEach((s, idx) => {
+        const avg = calcAverage(s.grades);
+        const ket = avg >= 75 ? 'Tuntas' : 'Remedial';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="num">${idx + 1}</td>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td class="num">${s.gender}</td>
+          <td class="num">H:${s.hadir} (S:${s.sakit}/I:${s.izin}/A:${s.alpha})</td>
+          <td class="num"><strong>${avg.toFixed(1)}</strong></td>
+          <td class="num"><span class="badge-predikat">${getPredikat(avg)}</span></td>
+          <td class="num">${ket}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateSummary() {
+      const total = students.length;
+      const laki = students.filter((s) => s.gender === 'L').length;
+      const perm = students.filter((s) => s.gender === 'P').length;
+
+      const hadirToday = students.filter((s) => s.status === 'H').length;
+      const sakitToday = students.filter((s) => s.status === 'S').length;
+      const izinToday = students.filter((s) => s.status === 'I').length;
+      const alphaToday = students.filter((s) => s.status === 'A').length;
+
+      const averages = students.map((s) => calcAverage(s.grades));
+      const classAvg = total > 0 ? averages.reduce((a, b) => a + b, 0) / total : 0;
+      const tuntasCount = averages.filter((a) => a >= 75).length;
+
+      document.getElementById('statJumlahSiswa').textContent = total;
+      document.getElementById('statKomposisi').textContent = `${laki} Laki-laki • ${perm} Perempuan`;
+      document.getElementById('statHadir').textContent = `${hadirToday} / ${total}`;
+      document.getElementById('statRincianAbsen').textContent = `S: ${sakitToday} • I: ${izinToday} • A: ${alphaToday}`;
+      document.getElementById('statRataKelas').textContent = classAvg.toFixed(1);
+      document.getElementById('statTuntas').textContent = `${tuntasCount} / ${total}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // Add student
+    document.getElementById('addStudentBtn').addEventListener('click', () => {
+      const nameInput = document.getElementById('newStudentName');
+      const genderSelect = document.getElementById('newStudentGender');
+      const name = nameInput.value.trim();
+      if (!name) {
+        showToast('Masukkan nama siswa terlebih dahulu.');
+        return;
+      }
+      const nextId = students.reduce((max, s) => Math.max(max, s.id), 0) + 1;
+      students.push({
+        id: nextId,
+        name,
+        gender: genderSelect.value,
+        status: 'H',
+        hadir: 1,
+        sakit: 0,
+        izin: 0,
+        alpha: 0,
+        grades: { bin: 80, mtk: 80, ipas: 80, pkn: 80 }
+      });
+      nameInput.value = '';
+      saveStudents(`Siswa "${name}" ditambahkan.`);
+      renderAll();
+    });
+
+    // Set all hadir today
+    document.getElementById('setAllHadirBtn').addEventListener('click', () => {
+      students.forEach((s) => {
+        if (s.status !== 'H') {
+          applyStatusCountDelta(s, s.status, 'H');
+        }
+      });
+      saveStudents('Semua siswa ditandai Hadir (H) hari ini.');
+      renderAbsensi();
+      renderRekap();
+    });
+
+    document.getElementById('saveDataBtn1').addEventListener('click', () => {
+      saveStudents('Data absensi berhasil disimpan.');
+    });
+
+    document.getElementById('saveDataBtn2').addEventListener('click', () => {
+      saveStudents('Data nilai E-Rapor berhasil disimpan.');
+    });
+
+    document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+      students = JSON.parse(JSON.stringify(defaultStudents));
+      saveStudents('Data dikembalikan ke pengaturan awal (12 siswa).');
+      renderAll();
+    });
+
+    document.getElementById('printBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const kelas = document.getElementById('kelasSelect').value;
+      const semester = document.getElementById('semesterSelect').value;
+      const tanggal = document.getElementById('tanggalAbsen').value;
+
+      const headers = [
+        'No', 'Nama Siswa', 'L/P', 'Kelas', 'Semester', 'Tanggal',
+        'Status Hari Ini', 'Hadir', 'Sakit', 'Izin', 'Alpha',
+        'B. Indonesia', 'Matematika', 'IPAS', 'Pancasila', 'Rata-Rata', 'Predikat'
+      ];
+
+      const rows = students.map((s, i) => {
+        const avg = calcAverage(s.grades).toFixed(1);
+        return [
+          i + 1,
+          `"${s.name.replace(/"/g, '""')}"`,
+          s.gender,
+          `"${kelas}"`,
+          `"${semester}"`,
+          tanggal,
+          s.status,
+          s.hadir,
+          s.sakit,
+          s.izin,
+          s.alpha,
+          s.grades.bin,
+          s.grades.mtk,
+          s.grades.ipas,
+          s.grades.pkn,
+          avg,
+          `"${getPredikat(Number(avg))}"`
+        ].join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekap_absensi_erapor_sd_negeri_oekiu_${tanggal}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Berkas CSV berhasil diunduh.');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
